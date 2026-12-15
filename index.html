@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b8f68" />
+  <title>EcoCampus • Smart Bin Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19h10M8 17h8l-1-9H9l-1 9Zm2-12 1-2h2l1 2M10 11h4M10 14h4"/></svg>
+        </div>
+        <div>
+          <strong>EcoCampus</strong>
+          <span>Smart Waste Monitor</span>
+        </div>
+      </div>
+
+      <div class="side-label">OVERVIEW</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+        <button class="nav-item" data-page="bins"><span class="nav-icon">▦</span>All Bins <b class="nav-count" id="sideBinCount">10</b></button>
+        <button class="nav-item" data-page="alerts"><span class="nav-icon">!</span>Alerts <b class="nav-count danger" id="sideAlertCount">0</b></button>
+      </nav>
+
+      <div class="side-label">SYSTEM</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-page="system"><span class="nav-icon">◉</span>Sensor Network</button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="connection-card">
+        <div class="connection-dot"></div>
+        <div>
+          <strong id="networkStatus">IoT Network Online</strong>
+          <span id="networkDetail">Ready for live sensor data</span>
+        </div>
+      </div>
+      <div class="side-footer">Campus Operations<br><span>Smart cleanliness infrastructure</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+        <div>
+          <div class="eyebrow">CAMPUS OPERATIONS <span>/</span> WASTE MANAGEMENT</div>
+          <h1 id="pageTitle">Smart Waste Dashboard</h1>
+        </div>
+        <div class="top-actions">
+          <div class="live-chip"><i></i><span>Live monitoring</span><small id="lastSync">Updated just now</small></div>
+          <button class="outline-btn" id="enableNotifyBtn">Enable alerts</button>
+          <button class="icon-btn notification-btn" id="notificationBtn" aria-label="Notifications">
+            <span>♧</span><b id="notificationBadge">0</b>
+          </button>
+          <div class="profile">
+            <div class="avatar">CM</div>
+            <div><strong>Campus Manager</strong><span>Operations</span></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="page active-page" id="dashboard">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="hero-pill">SMART CAMPUS • IoT ENABLED</div>
+            <h2>Cleaner campus.<br><em>Faster action.</em></h2>
+            <p>Track every dustbin across your campus and get notified before overflowing bins become a problem.</p>
+            <button class="hero-btn" data-page-jump="bins">View all bins <span>→</span></button>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="orbit orbit-1"></div><div class="orbit orbit-2"></div>
+            <div class="hero-bin">♻</div>
+            <div class="floating-chip chip-a">10 <span>bins</span></div>
+            <div class="floating-chip chip-b">IoT <span>connected</span></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-icon teal">▦</div><div class="kpi-content"><span>Total Bins</span><strong id="kpiTotal">10</strong><small>Across campus</small></div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-icon green">✓</div><div class="kpi-content"><span>Normal</span><strong id="kpiNormal">0</strong><small class="positive">Operating normally</small></div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-icon amber">!</div><div class="kpi-content"><span>Nearly Full</span><strong id="kpiWarning">0</strong><small class="warning-text">Collection soon</small></div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-icon red">!</div><div class="kpi-content"><span>Action Needed</span><strong id="kpiFull">0</strong><small class="danger-text">Clear immediately</small></div>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel bin-panel">
+            <div class="panel-head">
+              <div><h2>Live Bin Status</h2><p>Current filling level of your campus bins</p></div>
+              <button class="text-btn" data-page-jump="bins">View all <span>→</span></button>
+            </div>
+            <div class="bin-list" id="dashboardBins"></div>
+          </section>
+
+          <section class="panel alert-panel">
+            <div class="panel-head">
+              <div><h2>Priority Alerts</h2><p>Bins that need attention</p></div>
+              <span class="alert-total" id="alertTotal">0</span>
+            </div>
+            <div id="dashboardAlerts" class="alert-stack"></div>
+          </section>
+        </div>
+
+        <section class="panel location-panel">
+          <div class="panel-head">
+            <div><h2>Campus Coverage</h2><p>Monitoring points by location</p></div>
+            <span class="mini-status"><i></i> All sensors connected</span>
+          </div>
+          <div class="location-grid" id="locationGrid"></div>
+        </section>
+      </section>
+
+      <!-- BINS -->
+      <section class="page" id="bins">
+        <div class="page-intro">
+          <div><h2>All Campus Bins</h2><p>Monitor filling level, location and sensor connectivity in one place.</p></div>
+          <div class="control-row">
+            <div class="search-box"><span>⌕</span><input id="searchInput" placeholder="Search bin or location..." /></div>
+            <select id="filterSelect" class="select">
+              <option value="all">All statuses</option><option value="normal">Normal</option><option value="warning">Nearly full</option><option value="full">Action needed</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-panel panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>BIN</th><th>LOCATION</th><th>FILL LEVEL</th><th>STATUS</th><th>SENSOR</th><th>UPDATED</th><th></th></tr></thead>
+              <tbody id="allBinsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALERTS -->
+      <section class="page" id="alerts">
+        <div class="page-intro">
+          <div><h2>Alerts & Notifications</h2><p>Prioritized alerts generated from bin filling levels.</p></div>
+          <button class="outline-btn" id="clearAlertsBtn">Mark all as reviewed</button>
+        </div>
+        <div class="alert-summary">
+          <div><span class="summary-dot red"></span><div><strong id="summaryFull">0</strong><small>Action needed</small></div></div>
+          <div><span class="summary-dot amber"></span><div><strong id="summaryWarning">0</strong><small>Nearly full</small></div></div>
+          <div><span class="summary-dot green"></span><div><strong id="summaryNormal">0</strong><small>Normal bins</small></div></div>
+        </div>
+        <div class="alerts-page-list" id="alertsPageList"></div>
+      </section>
+
+      <!-- SYSTEM -->
+      <section class="page" id="system">
+        <div class="page-intro">
+          <div><h2>Sensor Network</h2><p>IoT connectivity overview and future integration controls.</p></div>
+          <span class="network-pill"><i></i> Network healthy</span>
+        </div>
+        <div class="system-grid">
+          <div class="panel network-overview">
+            <div class="system-big-icon">◉</div>
+            <h3>10 / 10 Sensors Online</h3>
+            <p>Your frontend is ready to receive real sensor readings from an API, WebSocket, MQTT bridge or Firebase.</p>
+            <div class="integration-list">
+              <div><b>REST API</b><span>GET /api/bins</span></div>
+              <div><b>WebSocket</b><span>ws://your-server/bins</span></div>
+              <div><b>MQTT bridge</b><span>ESP32 → backend → UI</span></div>
+            </div>
+          </div>
+          <div class="panel integration-panel">
+            <div class="panel-head"><div><h2>Integration Ready</h2><p>One function updates the complete dashboard.</p></div></div>
+            <pre><code>updateBins([
+  { id: 1, level: 72 },
+  { id: 2, level: 38 }
+]);</code></pre>
+            <div class="info-note"><b>Tip:</b> Remove the demo simulator in <code>app.js</code> when your ESP32/backend is connected.</div>
+          </div>
+        </div>
+      </section>
+
+      <footer><span>EcoCampus • Smart Waste Monitoring</span><span>IoT-ready frontend • v2.0</span></footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"><span>✓</span><div><strong id="toastTitle">Updated</strong><small id="toastText">Changes saved.</small></div></div>
+  <div class="notification-popover" id="notificationPopover">
+    <div class="popover-head"><strong>Notifications</strong><span id="popoverCount">0 alerts</span></div>
+    <div id="popoverBody"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
